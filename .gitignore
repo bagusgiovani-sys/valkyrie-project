@@ -1,0 +1,9 @@
+# Local archive: old builds, source materials and generated exports
+/archive/
+
+# Local tooling and operating-system files
+.vscode/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

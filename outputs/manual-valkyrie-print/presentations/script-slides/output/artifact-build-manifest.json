@@ -1,0 +1,147 @@
+{
+  "output": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\output\\VALKYRIE-Printable-Script.pptx",
+  "outputBytes": 28349340,
+  "slideCount": 13,
+  "slideSize": {
+    "width": 1400,
+    "height": 990
+  },
+  "previewDir": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\preview",
+  "previewPaths": [
+    "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\preview\\slide-01.png",
+    "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\preview\\slide-02.png",
+    "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\preview\\slide-03.png",
+    "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\preview\\slide-04.png",
+    "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\preview\\slide-05.png",
+    "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\preview\\slide-06.png",
+    "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\preview\\slide-07.png",
+    "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\preview\\slide-08.png",
+    "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\preview\\slide-09.png",
+    "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\preview\\slide-10.png",
+    "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\preview\\slide-11.png",
+    "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\preview\\slide-12.png",
+    "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\preview\\slide-13.png"
+  ],
+  "layoutDir": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\layout",
+  "layoutResults": [
+    {
+      "layoutPath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\layout\\slide-01.layout.json"
+    },
+    {
+      "layoutPath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\layout\\slide-02.layout.json"
+    },
+    {
+      "layoutPath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\layout\\slide-03.layout.json"
+    },
+    {
+      "layoutPath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\layout\\slide-04.layout.json"
+    },
+    {
+      "layoutPath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\layout\\slide-05.layout.json"
+    },
+    {
+      "layoutPath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\layout\\slide-06.layout.json"
+    },
+    {
+      "layoutPath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\layout\\slide-07.layout.json"
+    },
+    {
+      "layoutPath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\layout\\slide-08.layout.json"
+    },
+    {
+      "layoutPath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\layout\\slide-09.layout.json"
+    },
+    {
+      "layoutPath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\layout\\slide-10.layout.json"
+    },
+    {
+      "layoutPath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\layout\\slide-11.layout.json"
+    },
+    {
+      "layoutPath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\layout\\slide-12.layout.json"
+    },
+    {
+      "layoutPath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\layout\\slide-13.layout.json"
+    }
+  ],
+  "slides": [
+    {
+      "index": 1,
+      "requestedSlideNumber": 1,
+      "modulePath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\slides\\slide-01.mjs",
+      "exportName": "default"
+    },
+    {
+      "index": 2,
+      "requestedSlideNumber": 2,
+      "modulePath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\slides\\slide-02.mjs",
+      "exportName": "default"
+    },
+    {
+      "index": 3,
+      "requestedSlideNumber": 3,
+      "modulePath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\slides\\slide-03.mjs",
+      "exportName": "default"
+    },
+    {
+      "index": 4,
+      "requestedSlideNumber": 4,
+      "modulePath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\slides\\slide-04.mjs",
+      "exportName": "default"
+    },
+    {
+      "index": 5,
+      "requestedSlideNumber": 5,
+      "modulePath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\slides\\slide-05.mjs",
+      "exportName": "default"
+    },
+    {
+      "index": 6,
+      "requestedSlideNumber": 6,
+      "modulePath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\slides\\slide-06.mjs",
+      "exportName": "default"
+    },
+    {
+      "index": 7,
+      "requestedSlideNumber": 7,
+      "modulePath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\slides\\slide-07.mjs",
+      "exportName": "default"
+    },
+    {
+      "index": 8,
+      "requestedSlideNumber": 8,
+      "modulePath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\slides\\slide-08.mjs",
+      "exportName": "default"
+    },
+    {
+      "index": 9,
+      "requestedSlideNumber": 9,
+      "modulePath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\slides\\slide-09.mjs",
+      "exportName": "default"
+    },
+    {
+      "index": 10,
+      "requestedSlideNumber": 10,
+      "modulePath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\slides\\slide-10.mjs",
+      "exportName": "default"
+    },
+    {
+      "index": 11,
+      "requestedSlideNumber": 11,
+      "modulePath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\slides\\slide-11.mjs",
+      "exportName": "default"
+    },
+    {
+      "index": 12,
+      "requestedSlideNumber": 12,
+      "modulePath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\slides\\slide-12.mjs",
+      "exportName": "default"
+    },
+    {
+      "index": 13,
+      "requestedSlideNumber": 13,
+      "modulePath": "D:\\Kodecoon\\FLL 2027\\Explore\\outputs\\manual-valkyrie-print\\presentations\\script-slides\\slides\\slide-13.mjs",
+      "exportName": "default"
+    }
+  ]
+}

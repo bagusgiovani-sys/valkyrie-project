@@ -1,5 +1,7 @@
 # Local archive: old builds, source materials and generated exports
 /archive/
+node_modules/
+/dist/
 
 # Local tooling and operating-system files
 .vscode/

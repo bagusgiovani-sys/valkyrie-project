@@ -4,10 +4,13 @@ import * as THREE from 'three';
 import { toCanvas } from 'html-to-image';
 
 // The artwork and text remain ordinary HTML; Three.js supplies the book and turning leaf.
-export default function Storybook({ pageKey, pageOrder, reducedMotion, open, onOpen, onTurningChange, onFlipRequest, canPrevious, canNext, coverImage, coverTitle, lessonNumber, children }) {
+export default function Storybook({ pageKey, pageOrder, reducedMotion, open, onOpen, onTurningChange, onFlipRequest, canPrevious, canNext, nextPage, previousPage, previousImage, coverImage, coverTitle, lessonNumber, children }) {
   const shell = useRef(null);
   const frameCanvas = useRef(null);
   const turnCanvas = useRef(null);
+  const coverCanvas = useRef(null);
+  const coverModel = useRef(null);
+  const pageTextures = useRef(new Map());
   const turn = useRef(null);
   const previous = useRef({ pageKey, pageOrder });
   const [webglAvailable, setWebglAvailable] = useState(true);
@@ -17,6 +20,48 @@ export default function Storybook({ pageKey, pageOrder, reducedMotion, open, onO
   const dragging = useRef(null);
   const manualTurn = useRef(false);
   if (displayPageKey === pageKey) lastPage.current = children;
+
+  useEffect(() => {
+    let cancelled = false;
+    function wrap(ctx, text, x, y, maxWidth, lineHeight) {
+      for (const paragraph of text.split('\n')) {
+        let line = '';
+        for (const word of paragraph.split(' ')) {
+          const test = line ? `${line} ${word}` : word;
+          if (ctx.measureText(test).width > maxWidth && line) { ctx.fillText(line, x, y); y += lineHeight; line = word; } else line = test;
+        }
+        if (line) ctx.fillText(line, x, y);
+        y += lineHeight;
+      }
+      return y;
+    }
+    function paper() {
+      const canvas = document.createElement('canvas'); canvas.width = 800; canvas.height = 900;
+      const ctx = canvas.getContext('2d'); ctx.fillStyle = '#f8efd8'; ctx.fillRect(0, 0, 800, 900);
+      ctx.fillStyle = '#8b876c'; ctx.font = 'bold 20px Georgia'; ctx.fillText('VALKYRIE FIELD STORIES', 70, 62);
+      return { canvas, ctx };
+    }
+    function install(name, canvas) {
+      if (cancelled) return;
+      const key = pageOrder + (name === 'next' ? 1 : -1);
+      pageTextures.current.get(key)?.dispose(); const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; pageTextures.current.set(key, tex);
+    }
+    if (nextPage) {
+      const {canvas, ctx} = paper(); ctx.fillStyle = '#b36947'; ctx.font = 'bold 23px Georgia'; ctx.fillText(nextPage.ch || '', 80, 195);
+      ctx.fillStyle = '#2f5040'; ctx.font = 'bold 52px Georgia'; let y = wrap(ctx, nextPage.title, 80, 280, 640, 67);
+      ctx.fillStyle = '#a85e37'; y = wrap(ctx, nextPage.accent, 80, y + 4, 640, 67);
+      ctx.fillStyle = '#315342'; ctx.font = '30px Georgia'; wrap(ctx, nextPage.lead, 80, y + 35, 640, 46);
+      install('next', canvas);
+    }
+    if (previousPage && previousImage) {
+      const {canvas, ctx} = paper(); const img = new Image();
+      img.onload = () => { const ratio = Math.max(700 / img.width, 700 / img.height); const w = img.width * ratio, h = img.height * ratio; ctx.save(); ctx.beginPath(); ctx.rect(50, 100, 700, 700); ctx.clip(); ctx.drawImage(img, (800-w)/2, 100+(700-h)/2, w, h); ctx.restore(); install('previous', canvas); };
+      img.src = previousImage;
+    }
+    return () => { cancelled = true; };
+  }, [nextPage, previousPage, previousImage, pageOrder]);
+
+  useEffect(() => () => { pageTextures.current.forEach(texture => texture.dispose()); pageTextures.current.clear(); }, []);
 
   useEffect(() => {
     let frameRenderer;
@@ -124,6 +169,56 @@ export default function Storybook({ pageKey, pageOrder, reducedMotion, open, onO
   }, []);
 
   useEffect(() => {
+    let renderer;
+    let frame;
+    let observer;
+    let disposed = false;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: coverCanvas.current, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100); camera.position.set(0, 0, 18);
+      scene.add(new THREE.AmbientLight('#fff5df', 2));
+      const light = new THREE.DirectionalLight('#ffffff', 2); light.position.set(-5, 8, 10); scene.add(light);
+      const imageCanvas = document.createElement('canvas'); imageCanvas.width = 800; imageCanvas.height = 1000;
+      const ctx = imageCanvas.getContext('2d');
+      const gradient = ctx.createLinearGradient(0, 0, 800, 1000); gradient.addColorStop(0, '#37765a'); gradient.addColorStop(1, '#0b392e');
+      ctx.fillStyle = gradient; ctx.fillRect(0, 0, 800, 1000); ctx.strokeStyle = '#d6bd80'; ctx.lineWidth = 7; ctx.strokeRect(35, 35, 730, 930);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#d8e5c7'; ctx.font = 'bold 25px Georgia'; ctx.fillText('THE VALKYRIE FIELD STORIES', 400, 100);
+      ctx.fillStyle = '#efcf85'; ctx.font = 'bold 26px Georgia'; ctx.fillText(`LESSON ${String(lessonNumber).padStart(2, '0')}`, 400, 165);
+      ctx.fillStyle = '#fff1c7'; ctx.font = 'bold 58px Georgia';
+      const words = coverTitle.split(' '); let line = '', y = 240;
+      for (const word of words) { const test = line ? `${line} ${word}` : word; if (ctx.measureText(test).width > 660 && line) { ctx.fillText(line, 400, y); y += 68; line = word; } else line = test; }
+      if (line) ctx.fillText(line, 400, y);
+      ctx.font = 'bold 23px Georgia'; ctx.fillStyle = '#d8e5c7'; ctx.fillText('KODECOON  ·  FLL EXPLORE', 400, 930);
+      const coverTexture = new THREE.CanvasTexture(imageCanvas); coverTexture.colorSpace = THREE.SRGBColorSpace;
+      const art = new Image(); art.onload = () => { if (disposed) return; ctx.fillStyle = '#e4d1a1'; ctx.fillRect(140, 375, 520, 435); ctx.save(); ctx.beginPath(); ctx.rect(150, 385, 500, 415); ctx.clip(); const ratio = Math.max(500 / art.width, 415 / art.height); ctx.drawImage(art, 400 - art.width * ratio / 2, 592 - art.height * ratio / 2, art.width * ratio, art.height * ratio); ctx.restore(); coverTexture.needsUpdate = true; }; art.src = coverImage;
+      const geometry = new THREE.BoxGeometry(7.4, 9.2, 0.55); geometry.translate(3.7, 0, 0);
+      const edge = new THREE.MeshStandardMaterial({ color: '#64462e', roughness: 0.92 });
+      const front = new THREE.MeshStandardMaterial({ map: coverTexture, roughness: 0.85 });
+      const mesh = new THREE.Mesh(geometry, [edge, edge, edge, edge, front, edge]);
+      const group = new THREE.Group(); group.position.x = -3.7; group.rotation.x = -0.09; group.rotation.z = -0.025; group.add(mesh); scene.add(group);
+      coverModel.current = { start: 0, group, canvas: coverCanvas.current };
+      function resize() { const width = shell.current?.clientWidth || 1, height = shell.current?.clientHeight || 1; renderer.setSize(width, height, false); camera.aspect = width / height; camera.position.z = Math.max(17, 9.8 / (2 * Math.tan(THREE.MathUtils.degToRad(17.5)))); camera.updateProjectionMatrix(); }
+      observer = new ResizeObserver(resize); observer.observe(shell.current); resize();
+      function render(now) {
+        const model = coverModel.current;
+        if (model?.start) { const t = Math.min((now - model.start) / 1400, 1); const ease = (1 - Math.cos(Math.PI * t)) / 2; group.position.x = -3.7 + 3.7 * Math.min(t * 3, 1); group.rotation.y = -Math.PI * ease; model.canvas.style.opacity = String(t > 0.72 ? (1 - t) / 0.28 : 1); if (t === 1) model.start = 0; }
+        renderer.render(scene, camera); frame = requestAnimationFrame(render);
+      }
+      frame = requestAnimationFrame(render);
+      return () => { disposed = true; cancelAnimationFrame(frame); observer?.disconnect(); coverModel.current = null; geometry.dispose(); edge.dispose(); front.dispose(); coverTexture.dispose(); renderer.dispose(); };
+    } catch (error) { console.warn('3D cover unavailable.', error); setWebglAvailable(false); renderer?.dispose(); }
+  }, [coverImage, coverTitle, lessonNumber]);
+
+  useEffect(() => {
+    const model = coverModel.current;
+    if (!model) return;
+    if (open) model.start = performance.now();
+    else { model.start = 0; model.group.position.x = -3.7; model.group.rotation.y = 0; model.canvas.style.opacity = '1'; }
+  }, [open]);
+
+  useEffect(() => {
     if (!open || !webglAvailable) return;
     let cancelled = false;
     const timer = window.setTimeout(async () => {
@@ -135,24 +230,21 @@ export default function Storybook({ pageKey, pageOrder, reducedMotion, open, onO
         [turn.current.leftMaterial, turn.current.rightMaterial].forEach((mat, i) => {
           mat.map?.dispose(); mat.map = new THREE.CanvasTexture(canvases[i]); mat.map.colorSpace = THREE.SRGBColorSpace; mat.needsUpdate = true;
         });
-        if (turn.current.mode !== 'idle' && turn.current.swapped) {
-          const back = turn.current.backMaterial;
-          back.map?.dispose(); back.map = turn.current.leftMaterial.map.clone(); back.map.repeat.x = -1; back.map.offset.x = 1; back.map.needsUpdate = true; back.needsUpdate = true;
-        }
         turn.current.leftPage.visible = true; turn.current.rightPage.visible = true;
       } catch (error) { console.warn('Could not render a page texture.', error); setWebglAvailable(false); }
     }, 650);
     return () => { cancelled = true; window.clearTimeout(timer); };
   }, [displayPageKey, open, webglAvailable]);
 
-  function startSheet(direction) {
+  function startSheet(direction, targetOrder) {
     const state = turn.current;
     if (!state) return false;
     const source = direction > 0 ? state.rightMaterial.map : state.leftMaterial.map;
-    if (!source) return false;
-    state.texture.dispose(); state.texture = source.clone(); state.texture.needsUpdate = true;
+    const destination = pageTextures.current.get(targetOrder);
+    if (!source || !destination) return false;
+    state.texture.dispose(); state.texture = (direction > 0 ? source : destination).clone(); state.texture.needsUpdate = true;
     state.material.map = state.texture; state.material.needsUpdate = true;
-    state.backMaterial.map?.dispose(); state.backMaterial.map = source.clone(); state.backMaterial.map.repeat.x = -1; state.backMaterial.map.offset.x = 1; state.backMaterial.map.needsUpdate = true; state.backMaterial.needsUpdate = true;
+    state.backMaterial.map?.dispose(); state.backMaterial.map = (direction > 0 ? destination : source).clone(); state.backMaterial.map.repeat.x = -1; state.backMaterial.map.offset.x = 1; state.backMaterial.map.needsUpdate = true; state.backMaterial.needsUpdate = true;
     state.direction = direction; state.progress = 0; state.swapped = false; state.leaf.visible = true;
     return true;
   }
@@ -170,7 +262,7 @@ export default function Storybook({ pageKey, pageOrder, reducedMotion, open, onO
     if (manualTurn.current && state) {
       manualTurn.current = false; state.pending = pageKey;
       if (state.progress >= 0.5 && !state.swapped) { state.swapped = true; setDisplayPageKey(pageKey); }
-    } else if (state && startSheet(direction)) {
+    } else if (state && startSheet(direction, pageOrder)) {
       state.pending = pageKey; animateSheet(state, 1);
     } else {
       const swap = window.setTimeout(() => setDisplayPageKey(pageKey), 550);
@@ -183,7 +275,7 @@ export default function Storybook({ pageKey, pageOrder, reducedMotion, open, onO
     if (!open || !webglAvailable || !turn.current || turn.current.mode !== 'idle') return;
     const rect = event.currentTarget.getBoundingClientRect();
     const direction = event.clientX >= rect.left + rect.width / 2 ? 1 : -1;
-    if ((direction > 0 && !canNext) || (direction < 0 && !canPrevious) || !startSheet(direction)) return;
+    if ((direction > 0 && !canNext) || (direction < 0 && !canPrevious) || !startSheet(direction, pageOrder + direction)) return;
     event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId);
     dragging.current = { id: event.pointerId, start: event.clientX, width: rect.width, direction };
     turn.current.mode = 'drag'; onTurningChange(true);
@@ -210,14 +302,14 @@ export default function Storybook({ pageKey, pageOrder, reducedMotion, open, onO
   return <div className={'storybook' + (open ? ' is-open' : ' is-closed')} ref={shell}>
     <motion.canvas className="book-frame-canvas" ref={frameCanvas} aria-hidden="true" initial={false} animate={{ opacity: open ? 1 : 0 }} transition={{ duration: 0.45 }} />
     <motion.div className="storybook-page" ref={pageElement} initial={false} animate={{ opacity: open ? 1 : 0 }} transition={{ duration: reducedMotion ? 0 : 0.55, delay: open && !reducedMotion ? 0.22 : 0 }} aria-hidden={!open} inert={!open}>{displayPageKey === pageKey ? children : lastPage.current}<canvas className="book-turn-canvas" ref={turnCanvas} aria-hidden="true" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerCancel} />{!webglAvailable && open && <motion.div key={pageKey} className="fallback-page-turn" aria-hidden="true" initial={{ rotateY: 0, opacity: 1 }} animate={{ rotateY: -180, opacity: [1, 1, 0] }} transition={{ duration: 1.1, ease: 'easeInOut' }} />}</motion.div>
-    <motion.button type="button" className="book-closed-cover" onClick={onOpen} disabled={open} aria-label={`Open lesson ${lessonNumber}: ${coverTitle}`} initial={false} animate={open ? (reducedMotion ? { opacity: 0 } : { left: ['25%', '50%', '50%'], rotateY: [0, 0, -165], opacity: [1, 1, 0] }) : { left: '25%', rotateY: 0, opacity: 1 }} transition={{ duration: reducedMotion ? 0.15 : 1.15, times: [0, 0.25, 1], ease: 'easeInOut' }} style={{ pointerEvents: open ? 'none' : 'auto' }}>
+    <canvas ref={coverCanvas} className="book-cover-canvas" role="button" tabIndex={open ? -1 : 0} aria-label={`Open lesson ${lessonNumber}: ${coverTitle}`} onClick={() => !open && onOpen()} onKeyDown={(event) => { if (!open && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onOpen(); } }} style={{ pointerEvents: open || !webglAvailable ? 'none' : 'auto' }} />
+    {!webglAvailable && <motion.button type="button" className="book-closed-cover" onClick={onOpen} disabled={open} aria-label={`Open lesson ${lessonNumber}: ${coverTitle}`} initial={false} animate={{ opacity: open ? 0 : 1 }} style={{ pointerEvents: open ? 'none' : 'auto' }}>
       <span className="cover-inner-border" />
       <span className="cover-overline">THE VALKYRIE FIELD STORIES</span>
       <span className="cover-lesson">LESSON {String(lessonNumber).padStart(2, '0')}</span>
       <span className="cover-book-title">{coverTitle}</span>
       <span className="cover-illustration"><img src={coverImage} alt="" /></span>
-      <span className="cover-open-label">OPEN THE BOOK <span aria-hidden="true">↗</span></span>
       <span className="cover-bottom">KODECOON · FLL EXPLORE</span>
-    </motion.button>
+    </motion.button>}
   </div>;
 }
